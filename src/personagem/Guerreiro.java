@@ -1,15 +1,16 @@
 package personagem;
+import excecao.ArgumentoInvalidoException;
 import excecao.EstadoIlegalException;
 import modelo.Inventario;
 import modelo.Criatura;
 
 public class Guerreiro extends Personagem {
+	private static final int furiaMaxima = 5;
 	private int furia;
-	private static final int furia_max = 5;
 
 	public Guerreiro(String nome, int vidaMaxima, int vida, int ataque, int defesa, int furia, Inventario inventario) {
 		super(nome, vidaMaxima, vida, ataque, defesa, inventario);
-        this.furia = Math.clamp(furia, 0, furia_max);
+        this.furia = Math.clamp(furia, 0, furiaMaxima);
 	}
 
 	public Guerreiro(String nome) {
@@ -20,8 +21,28 @@ public class Guerreiro extends Personagem {
 	public int getFuria() {return furia;}
 
 	@Override
+	public int calcularAtaque() {
+		if(getEnergia() < 3){
+			throw new EstadoIlegalException("Energia insuficiente para atacar o alvo.");
+		}
+		setEnergia(getEnergia() - 3);
+		int bonus = (getArmaEquipada() != null) ? getArmaEquipada().getDano() : 0;
+		return this.getAtaque() + bonus;
+	}
+
+	@Override
+	public void aoSubirNivel(){
+		setEnergiaMaxima(getEnergiaMaxima() + 2);
+	}
+
+	@Override
+	public void aoIniciarTurno() {
+		setEnergia(Math.min(getEnergia() + 2, getEnergiaMaxima()));
+	}
+
+	@Override
 	protected void aoReceberDano() {
-		this.furia = Math.min(furia + 1, furia_max);
+		this.furia = Math.min(furia + 1, furiaMaxima);
 	}
 
 	@Override
@@ -35,18 +56,29 @@ public class Guerreiro extends Personagem {
 	}
 
 	@Override
-	public int usarHabilidadeEspecial(Criatura criatura) {
+	public int usarHabilidadeEspecial(Criatura alvo) {
+		if (alvo == null) {
+			throw new ArgumentoInvalidoException("O alvo não pode ser nulo.");
+		}
 		if(furia < 3){
 			throw new EstadoIlegalException("Fúria insuficiente para executar o ataque especial.");
 		}
+		if(getEnergia() < 3){
+			throw new EstadoIlegalException("Energia insuficiente para executar o ataque especial.");
+		}
 
 		furia -= 3;
-		return criatura.receberAtaque(calcularAtaque() * 2);
+		setEnergia(getEnergia() - 3);
+
+		int bonus = (getArmaEquipada() != null) ? getArmaEquipada().getDano() : 0;
+		int dano = this.getAtaque() + bonus;
+
+		return alvo.receberAtaque(dano * 2);
 	}
 
 	@Override
 	public String statusPoder() {
-		return "Fúria: " + this.furia + "/" + furia_max + ".";
+		return "Fúria: " + this.furia + "/" + furiaMaxima + ".";
 	}
 
 	@Override

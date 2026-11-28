@@ -43,16 +43,12 @@ public abstract class Personagem extends Criatura {
 	}
 
 	@Override
-	public int calcularAtaque() {
-		int bonus = (armaEquipada != null) ? armaEquipada.getDano() : 0;
-		return this.getAtaque() + bonus;
-	}
-
-	@Override
 	public int calcularDefesa() {
 		int bonus = (armaduraEquipada != null) ? armaduraEquipada.getDefesa() : 0;
 		return this.getDefesa() + bonus;
 	}
+
+	public abstract void aoIniciarTurno();
 
 	public int atacar(Criatura alvo) {
 		return alvo.receberAtaque(this.calcularAtaque());
@@ -125,16 +121,16 @@ public abstract class Personagem extends Criatura {
 		this.experiencia += xp;
 		while (this.experiencia >= this.nivel * 100) {
 			this.experiencia -= this.nivel * 100;
-			subirNivel();
+			this.nivel++;
+			this.aumentarAtributos(10, 2, 1);
+			aoSubirNivel();
+			this.setVida(this.getVidaMaxima());
+			this.energiaMaxima += 1;
+			this.energia = this.energiaMaxima;
 		}
 	}
 
-	private void subirNivel() {
-		this.nivel++;
-		this.aumentarAtributos(10, 2, 1);
-		this.setVida(this.getVidaMaxima());
-		this.energia = this.energiaMaxima;
-	}
+	public void aoSubirNivel() {}
 
 	public void adicionarOuro(int quantidade) {
 		this.ouro += quantidade;
@@ -167,6 +163,10 @@ public abstract class Personagem extends Criatura {
 	public int getEnergiaMaxima() {
 		return energiaMaxima;
 	}
+
+	public void setEnergia(int energia) {this.energia = energia;}
+
+	public void setEnergiaMaxima(int energiaMaxima){this.energiaMaxima = energiaMaxima;}
 
 	public Inventario getInventario() {
 		return inventario;
