@@ -1,49 +1,49 @@
 import excecoes.EquipamentoInvalidoException;
 
 public class Arma extends Item {
-    private final int dano;
-    private final int nivelRequerido;
-    private final TipoArma tipoArma;
+	private final int dano;
+	private final int nivelRequerido;
+	private final TipoArma tipoArma;
 
-    public Arma(String nome, int valor, int dano, int nivelRequerido, TipoArma tipoArma, Raridade raridade) {
-        super(nome, valor, raridade);
-        if (dano > getRaridade().getPoderMaximo()) {
-            this.dano = getRaridade().getPoderMaximo();
-        } else {
-            this.dano = dano;
-        }
-        this.nivelRequerido = nivelRequerido;
-        this.tipoArma = tipoArma;
-    }
+	public Arma(String nome, int valor, Raridade raridade, TipoArma tipoArma, int dano, int nivelRequerido) {
+		super(nome, valor, raridade);
+		this.tipoArma = tipoArma;
+		if (dano > getRaridade().getPoderMaximo()) {
+			this.dano = getRaridade().getPoderMaximo();
+		} else {
+			this.dano = dano;
+		}
+		this.nivelRequerido = nivelRequerido;
+	}
 
-    public Arma(String nome, int valor, int dano, int nivelRequerido, TipoArma tipoArma) {
-        this(nome, valor, dano, nivelRequerido, tipoArma, Raridade.determinarPorPoder(dano));
-    }
+	public Arma(String nome, int valor, TipoArma tipoArma, int dano, int nivelRequerido) {
+		this(nome, valor, Raridade.determinarPorPoder(dano), tipoArma, dano, nivelRequerido);
+	}
 
-    public int getDano() {
-        return dano;
-    }
+	public int getDano() {
+		return dano;
+	}
 
-    public int getNivelRequerido() {
-        return nivelRequerido;
-    }
+	public int getNivelRequerido() {
+		return nivelRequerido;
+	}
 
-    public TipoArma getTipoArma() {
-        return tipoArma;
-    }
+	public TipoArma getTipoArma() {
+		return tipoArma;
+	}
 
-    @Override
-    public String usar(Personagem personagem) {
-        if (!personagem.equipar(this)) {
-            throw new EquipamentoInvalidoException("Nível insuficiente para equipar " + getNome()
-                    + " (requer nível " + nivelRequerido + ").");
-        }
-        return "Você empunhou " + getNome() + " [" + getRaridade() + "].";
-    }
+	@Override
+	public String usar(Personagem personagem) {
+		if (!personagem.equipar(this)) {
+			throw new EquipamentoInvalidoException("Nível insuficiente para equipar " + getNome()
+					+ " (requer nível " + nivelRequerido + ").");
+		}
+		return "Você empunhou " + getNome() + " [" + getRaridade() + "].";
+	}
 
-    @Override
-    public String descricao() {
-        return getNome() + " [" + getRaridade() + "] (" + tipoArma + "), " + dano + " (Dano), "
-                + nivelRequerido + " (Nível Necessário), " + getValor() + " (Valor em Ouro).";
-    }
+	@Override
+	public String descricao() {
+		return getNome() + " [" + getRaridade() + "] (" + tipoArma + "), " + dano + " (Dano), "
+				+ nivelRequerido + " (Nível Necessário), " + getValor() + " (Valor em Ouro).";
+	}
 }
