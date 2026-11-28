@@ -58,6 +58,16 @@ public abstract class Personagem extends Criatura {
 		return alvo.receberAtaque(this.calcularAtaque());
 	}
 
+	public abstract String nomeHabilidadeEspecial();
+
+	public abstract String descricaoHabilidadeEspecial();
+
+	public abstract int usarHabilidadeEspecial(Criatura alvo);
+
+	public abstract String statusPoder();
+
+	public abstract void reiniciarPoder();
+
 	public String acharItem(Item item) {
 		try {
 			String resultado = this.inventario.adicionarItem(item);

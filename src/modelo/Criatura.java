@@ -10,10 +10,10 @@ public abstract class Criatura extends Entidade {
 
 	public Criatura(String nome, int vidaMaxima, int vida, int ataque, int defesa) {
 		this.nome = nome;
-		this.vidaMaxima = vidaMaxima;
-		this.vida = vida;
-		this.ataque = ataque;
-		this.defesa = defesa;
+		this.vidaMaxima = Math.max(10, vidaMaxima);
+		this.vida = Math.clamp(vida, 0, vidaMaxima);
+		this.ataque = Math.max(1, ataque);
+		this.defesa = Math.max(1, defesa);
 	}
 
 	public boolean estaVivo() {
@@ -65,7 +65,7 @@ public abstract class Criatura extends Entidade {
 		int dano = Math.max(1, poder - def);
 		dano = absorverDano(dano);
 		vida = Math.max(0, vida - dano);
-		aoReceberDano(dano);
+		aoReceberDano();
 		return dano;
 	}
 
@@ -80,8 +80,9 @@ public abstract class Criatura extends Entidade {
 	}
 
 	public int sofrerDanoAmbiental(int quantidade) {
-		int perda = Math.max(0, Math.min(quantidade, vida - 1));
+		int perda = Math.clamp(quantidade, 0, vida - 1);
 		vida -= perda;
+
 		return perda;
 	}
 
@@ -89,7 +90,7 @@ public abstract class Criatura extends Entidade {
 		return dano;
 	}
 
-	protected void aoReceberDano(int dano) {
+	protected void aoReceberDano() {
 	}
 
 	protected void aumentarAtributos(int vida, int atk, int def) {
