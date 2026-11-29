@@ -7,6 +7,7 @@ import apresentacao.Menu;
 import excecao.GuildaException;
 import persistencia.ArquivoItem;
 import persistencia.ArquivoMonstro;
+import persistencia.ArquivoPartidas;
 import persistencia.ArquivoUsuarios;
 import usuario.Mestre;
 import usuario.Usuario;
@@ -16,6 +17,8 @@ public class Main {
 		Console console = new Console();
 		ArquivoUsuarios arquivoUsuarios = new ArquivoUsuarios(Path.of("data"));
 		arquivoUsuarios.carregarArquivo();
+		ArquivoPartidas arquivoPartidas = new ArquivoPartidas(Path.of("data"));
+		arquivoPartidas.carregarArquivo();
 		new ArquivoItem(Path.of("data")).carregarArquivo();
 		new ArquivoMonstro(Path.of("data")).carregarArquivo();
 		for (Usuario usuario : arquivoUsuarios.listar()) {
@@ -37,7 +40,7 @@ public class Main {
 				}
 			}
 		}
-		Menu menu = new Menu(console, arquivoUsuarios);
+		Menu menu = new Menu(console, arquivoUsuarios, arquivoPartidas);
 		menu.exibirMenu();
 	}
 }

@@ -41,7 +41,7 @@ public class ArquivoUsuarios extends Arquivo<Usuario> {
 		String senha = c[3];
 		return switch (nome) {
 			case "MESTRE" -> new Mestre(id, login, senha);
-			case "AVENTUREIRO" -> new Aventureiro(id, login, senha, Integer.parseInt(c[4]), Integer.parseInt(c[5]));
+			case "AVENTUREIRO" -> new Aventureiro(id, login, senha, Integer.parseInt(c[5]), Integer.parseInt(c[4]));
 			default -> throw new IllegalArgumentException("perfil desconhecido: " + nome);
 		};
 	}

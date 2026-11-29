@@ -1,6 +1,5 @@
 package apresentacao;
 
-import modelo.Monstro;
 import persistencia.ArquivoUsuarios;
 import usuario.Aventureiro;
 import usuario.Mestre;

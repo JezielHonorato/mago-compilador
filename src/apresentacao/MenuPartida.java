@@ -6,6 +6,7 @@ import java.util.Random;
 import excecao.GuildaException;
 import item.Item;
 import modelo.Partida;
+import modelo.RegistroPartida;
 import modelo.Sala;
 import modelo.Monstro;
 import modelo.TipoSala;
@@ -13,17 +14,24 @@ import personagem.Personagem;
 import personagem.TipoPersonagem;
 import persistencia.ArquivoItem;
 import persistencia.ArquivoMonstro;
+import persistencia.ArquivoPartidas;
+import persistencia.ArquivoUsuarios;
 import usuario.Aventureiro;
 import usuario.Usuario;
 
 public class MenuPartida {
 	private final Console console;
 	private final Usuario usuarioLogado;
+	private final ArquivoUsuarios arquivoUsuarios;
+	private final ArquivoPartidas arquivoPartidas;
 	Personagem personagem;
 
-	public MenuPartida(Console console, Usuario usuarioLogado) {
+	public MenuPartida(Console console, Usuario usuarioLogado,
+			ArquivoUsuarios arquivoUsuarios, ArquivoPartidas arquivoPartidas) {
 		this.console = console;
 		this.usuarioLogado = usuarioLogado;
+		this.arquivoUsuarios = arquivoUsuarios;
+		this.arquivoPartidas = arquivoPartidas;
 	}
 
 	public void exibir() {
@@ -72,6 +80,18 @@ public class MenuPartida {
 		this.exibirMenuPartida(partida);
 	}
 
+	private void finalizarPartida(Partida partida, String resultado) {
+		partida.encerrar();
+		RegistroPartida registro = RegistroPartida.criarDePartida(partida, resultado);
+		arquivoPartidas.adicionar(registro);
+
+		if (usuarioLogado instanceof Aventureiro aventureiro) {
+			aventureiro.atualizarEstatisticas(registro.getPontuacao());
+			arquivoUsuarios.atualizar(aventureiro);
+		}
+		console.println("Jornada registrada! Pontuação obtida: " + registro.getPontuacao());
+	}
+
 	private void exibirMenuPartida(Partida partida) {
 		while (personagem.estaVivo()) {
 			if (partida.getEstado() == Partida.Estado.AGUARDANDO_CHEFE) {
@@ -80,7 +100,7 @@ public class MenuPartida {
 				console.println("0) Sair da partida");
 				int escolha = console.lerRangeInteiro("Opção:", 0, 1);
 				if (escolha == 0) {
-					partida.encerrar();
+					finalizarPartida(partida, "Encerrada");
 					console.println("Saindo da partida...");
 					return;
 				}
@@ -102,13 +122,13 @@ public class MenuPartida {
 				case 2 -> exibirMenuInventario();
 				case 3 -> exibirStatusPersonagem();
 				case 0 -> {
-					partida.encerrar();
+					finalizarPartida(partida, "Encerrada");
 					console.println("Saindo da partida...");
 					return;
 				}
 			}
 		}
-		partida.encerrar();
+		finalizarPartida(partida, "Derrotado");
 		console.println("Sua jornada terminou. O personagem morreu.");
 	}
 
