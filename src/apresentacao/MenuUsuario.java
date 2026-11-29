@@ -25,15 +25,13 @@ public class MenuUsuario {
 			console.println("1) Listar");
 			console.println("2) Adicionar Novo Mestre");
 			console.println("3) Remover");
-			console.println("4) Alterar senha");
 			console.println("0) Voltar");
 
-			opcao = console.lerRangeInteiro("Opção:", 0, 4);
+			opcao = console.lerRangeInteiro("Opção:", 0, 3);
 			switch (opcao) {
 				case 1 -> listar();
 				case 2 -> adicionar();
 				case 3 -> remover();
-				case 4 -> alterarSenha();
 				case 0 -> console.println("Voltando ao menu do Mestre...");
 			}
 		} while (opcao != 0);
@@ -43,31 +41,41 @@ public class MenuUsuario {
 		console.printTitulo(usuarioLogado.getLogin());
 		console.println("!==============! Lista de Usuários !==============!");
 		console.println("ID | Login | Tipo");
-		// Listar dps;
+
+		for (Usuario usuario : arquivoUsuarios.listar()) {
+			String tipo = usuario instanceof Aventureiro ? "Aventureiro" : "Mestre";
+			console.println(usuario.getId() + " | " + usuario.getLogin() + " | " + tipo);
+		}
 	}
 
 	private void adicionar() {
-		console.printTitulo(usuarioLogado.getLogin());
-		console.println("!==============! Adicionar Novo Mestre !==============!");
+		console.printTitulo(this.usuarioLogado.getLogin());
+		console.println("!===! Adicionar Usuário !===!");
 		String login = console.lerLinha("Login:");
 		String senha = console.lerLinha("Senha:");
 
-		// Depois implemento;
+		try {
+			Mestre mestre = new Mestre(login, senha);
+			arquivoUsuarios.adicionar(mestre);
+
+			console.println(
+					"Mestre " + mestre.getLogin() + " criado com sucesso! (ID: " + mestre.getId() + ")");
+		} catch (IllegalArgumentException e) {
+			console.println("Não foi possível cadastrar: " + e.getMessage());
+		}
 	}
 
 	private void remover() {
-		console.printTitulo(usuarioLogado.getLogin());
+		console.printTitulo(this.usuarioLogado.getLogin());
 		console.println("!===! Remover Usuário !===!");
 		int id = console.lerInteiro("ID do Usuário:");
 
-		// Depois implemento;
+		try {
+			arquivoUsuarios.remover(id);
+			console.println("Usuário com ID " + id + " removido com sucesso!");
+		} catch (IllegalArgumentException e) {
+			console.println("Não foi possível remover o usuário: " + e.getMessage());
+		}
 	}
 
-	private void alterarSenha() {
-		console.printTitulo(usuarioLogado.getLogin());
-		console.println("!==============! Alterar Senha !==============!");
-		int id = console.lerInteiro("ID do Usuário:");
-
-		// Depois implemento;
-	}
 }
