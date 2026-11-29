@@ -46,10 +46,11 @@ public class MenuMonstro {
 	private void listar() {
 		console.printTitulo(usuarioLogado.getLogin());
 		console.println("!==============! Lista de Monstros !==============!");
-		console.println("ID | Nome | Ataque | Defesa | Vida Máxima | Vida Atual");
+		console.println("ID | Nome | Ataque | Defesa | Vida Máxima | Vida Atual | Chefe");
 		for (Monstro monstro : carregar().listar()) {
 			console.println(monstro.getId() + " | " + monstro.getNome() + " | " + monstro.getAtaque() + " | "
-					+ monstro.getDefesa() + " | " + monstro.getVidaMaxima() + " | " + monstro.getVida());
+					+ monstro.getDefesa() + " | " + monstro.getVidaMaxima() + " | " + monstro.getVida()
+					+ " | " + (monstro.isChefe() ? "Sim" : "Não"));
 		}
 	}
 
@@ -61,8 +62,10 @@ public class MenuMonstro {
 		int ataque = console.lerInteiro("Ataque:");
 		int defesa = console.lerInteiro("Defesa:");
 		int vidaMaxima = console.lerInteiro("Vida Máxima:");
+		int ehChefeOpcao = console.lerRangeInteiro("É chefe? (1 - Sim / 0 - Não):", 0, 1);
+		boolean chefe = ehChefeOpcao == 1;
 
-		Monstro monstro = new Monstro(nome, vidaMaxima, vidaMaxima, ataque, defesa);
+		Monstro monstro = new Monstro(nome, vidaMaxima, vidaMaxima, ataque, defesa, chefe);
 		carregar().adicionar(monstro);
 
 		console.println("Monstro " + monstro.getNome() + " adicionado com sucesso! (ID: " + monstro.getId() + ")");
@@ -99,6 +102,10 @@ public class MenuMonstro {
 		monstro.setDefesa(console.lerInteiro("Nova Defesa (atual: " + monstro.getDefesa() + "):"));
 		monstro.setVidaMaxima(console.lerInteiro("Nova Vida Máxima (atual: " + monstro.getVidaMaxima() + "):"));
 		monstro.setVida(console.lerInteiro("Nova Vida Atual (atual: " + monstro.getVida() + "):"));
+
+		int ehChefeOpcao = console.lerRangeInteiro(
+				"É chefe? (atual: " + (monstro.isChefe() ? "Sim" : "Não") + " | 1 - Sim / 0 - Não):", 0, 1);
+		monstro.setChefe(ehChefeOpcao == 1);
 
 		try {
 			arquivo.atualizar(monstro);
