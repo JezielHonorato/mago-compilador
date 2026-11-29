@@ -1,1 +1,10 @@
-Monstro Teste|1|1|1|10|1
+Goblin|1|3|1|15|15
+Lobo Selvagem|2|5|2|20|20
+Esqueleto Guerreiro|3|7|4|30|30
+Aranha Gigante|4|9|3|35|35
+Orc Brutamontes|5|12|6|50|50
+Golem de Pedra|6|10|12|80|80
+Cavaleiro Amaldiçoado|7|16|10|90|90
+Troll das Cavernas|8|20|8|120|120
+Dragão Jovem|9|25|15|160|160
+Dragão Ancestral|10|35|25|250|250
