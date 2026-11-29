@@ -12,7 +12,6 @@ public class Partida {
 	private final LocalDateTime inicio = LocalDateTime.now();
 	private final List<Sala> salasDisponiveis = new ArrayList<>();
 	private int andar = 1;
-    
 
 	public Partida(Aventureiro jogador, Personagem personagem) {
 		this.jogador = jogador;
