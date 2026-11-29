@@ -43,4 +43,8 @@ public class ArquivoUsuarios extends Arquivo<Usuario> {
 			default -> throw new IllegalArgumentException("perfil desconhecido: " + nome);
 		};
 	}
+
+	public void atualizar(Usuario usuario) {
+		
+	}
 }

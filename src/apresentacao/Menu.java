@@ -120,7 +120,7 @@ public class Menu {
 			opcao = console.lerRangeInteiro("Opção:", 0, 4);
 
 			switch (opcao) {
-				case 1 -> console.println("Erro no servidor, tente novamente mais tarde!");
+				case 1 -> this.exibirMenuUsuario();
 				case 2 -> console.println("Erro no servidor, tente novamente mais tarde!");
 				case 3 -> this.exibirMenuMonstro();
 				case 4 -> console.println("Erro no servidor, tente novamente mais tarde!");
@@ -130,6 +130,64 @@ public class Menu {
 				}
 			}
 		} while (opcao != 0);
+	}
+
+	private void exibirMenuUsuario() {
+		int opcao;
+		do {
+			console.printTitulo(this.usuarioLogado.getLogin());
+			console.println("!==============!  Menu de Usuários !==============!");
+			console.println("1) Listar");
+			console.println("2) Adicionar");
+			console.println("3) Remover");
+			console.println("0) Voltar");
+
+			opcao = console.lerRangeInteiro("Opção:", 0, 3);
+
+			switch (opcao) {
+				case 1 -> this.listarUsuarios();
+				case 2 -> this.exibirMenuAdicionarUsuario();
+				case 3 -> this.exibirMenuRemoverUsuario();
+				case 0 -> console.println("Voltando ao menu do Mestre...");
+			}
+		} while (opcao != 0);
+	}
+
+	private void exibirMenuRemoverUsuario() {
+		console.printTitulo(this.usuarioLogado.getLogin());
+		console.println("!===! Remover Usuário !===!");
+		int id = console.lerInteiro("ID do Usuário:");
+
+		try {
+			arquivoUsuarios.remover(id);
+			console.println("Usuário com ID " + id + " removido com sucesso!");
+		} catch (IllegalArgumentException e) {
+			console.println("Não foi possível remover o usuário: " + e.getMessage());
+		}
+	}
+
+	private void exibirMenuAdicionarUsuario() {
+		console.printTitulo(this.usuarioLogado.getLogin());
+		console.println("!===! Adicionar Usuário !===!");
+		String login = console.lerLinha("Login:");
+		String senha = console.lerLinha("Senha:");
+
+		try {
+			Aventureiro aventureiro = Aventureiro.registrarAventureiro(arquivoUsuarios, login, senha);
+			console.println(
+					"Usuário " + aventureiro.getLogin() + " criado com sucesso! (ID: " + aventureiro.getId() + ")");
+		} catch (IllegalArgumentException e) {
+			console.println("Não foi possível cadastrar: " + e.getMessage());
+		}
+	}
+
+	private void listarUsuarios() {
+		console.printTitulo(this.usuarioLogado.getLogin());
+		console.println("!==============! Lista de Usuários !==============!");
+		console.println("ID | Login | Perfil");
+		for (Usuario u : arquivoUsuarios.listar()) {
+			console.println(u.getId() + " | " + u.getLogin() + " | " + u.getPerfil().name());
+		}
 	}
 
 	private void exibirMenuMonstro() {
