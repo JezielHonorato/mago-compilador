@@ -1,6 +1,7 @@
 package item;
 
 import excecao.EquipamentoInvalidoException;
+import excecao.ArgumentoInvalidoException;
 import personagem.Personagem;
 
 public class Arma extends Item {
@@ -10,6 +11,9 @@ public class Arma extends Item {
 
 	public Arma(String nome, int valor, Raridade raridade, TipoArma tipoArma, int dano, int nivelRequerido) {
 		super(nome, valor, raridade);
+		if (tipoArma == null || dano < 1 || nivelRequerido < 1) {
+			throw new ArgumentoInvalidoException("Tipo, dano e nível requerido da arma devem ser válidos.");
+		}
 		this.tipoArma = tipoArma;
 		if (dano > getRaridade().getPoderMaximo()) {
 			this.dano = getRaridade().getPoderMaximo();
@@ -37,9 +41,12 @@ public class Arma extends Item {
 
 	@Override
 	public String usar(Personagem personagem) {
+		if (personagem == null) {
+			throw new ArgumentoInvalidoException("O personagem não pode ser nulo.");
+		}
 		if (!personagem.equipar(this)) {
-			throw new EquipamentoInvalidoException("Nível insuficiente para equipar " + getNome()
-					+ " (requer nível " + nivelRequerido + ").");
+			throw new EquipamentoInvalidoException("Classe incompatível ou nível insuficiente para equipar "
+					+ getNome() + " (requer nível " + nivelRequerido + ").");
 		}
 		return "Você empunhou " + getNome() + " [" + getRaridade() + "].";
 	}

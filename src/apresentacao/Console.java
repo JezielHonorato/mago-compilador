@@ -20,6 +20,13 @@ public class Console {
 		this.println("!====! RPG - Mago Compilador (" + usuario + ") !====!");
 	}
 
+	public void printSecao(String titulo) {
+		this.println("");
+		this.println("======================");
+		this.println("=== " + titulo + " ===");
+		this.println("======================");
+	}
+
 	public String lerLinha(String label) {
 		System.out.print(label + " ");
 		String entrada = scan.nextLine();
@@ -27,6 +34,15 @@ public class Console {
 			entrada = scan.nextLine();
 		}
 		return entrada;
+	}
+
+	public String lerSenha(String label) {
+		java.io.Console terminal = System.console();
+		if (terminal == null) {
+			return lerLinha(label);
+		}
+		char[] senha = terminal.readPassword("%s ", label);
+		return senha == null ? "" : new String(senha);
 	}
 
 	public int lerInteiro(String label) {
@@ -50,12 +66,14 @@ public class Console {
 	}
 
 	public int lerRangeInteiro(String label, int min, int max) {
-		int n = this.lerInteiro(label);
-		if (n < min || n > max) {
+		while (true) {
+			int n = this.lerInteiro(label);
+			if (n >= min && n <= max) {
+				return n;
+			}
 			this.println("\nEscolha uma opção válida!");
 			this.sleep(1000);
 			this.println("");
 		}
-		return n;
 	}
 }

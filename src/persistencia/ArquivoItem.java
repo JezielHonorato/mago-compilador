@@ -1,6 +1,7 @@
 package persistencia;
 
 import java.nio.file.Path;
+import java.util.Arrays;
 
 import item.Arma;
 import item.Armadura;
@@ -29,11 +30,15 @@ public class ArquivoItem extends Arquivo<Item> {
 	protected Item desserializar(String[] c) {
 		String nome = c[2];
 		int valor = Integer.parseInt(c[3]);
-		Raridade raridade = Raridade.valueOf(c[4]);
+		Raridade raridade = Arrays.stream(Raridade.values())
+				.filter(r -> r.name().equalsIgnoreCase(c[4]) || r.getNome().equalsIgnoreCase(c[4]))
+				.findFirst()
+				.orElseThrow(() -> new IllegalArgumentException("raridade desconhecida: " + c[4]));
 
 		Item item = switch (c[0]) {
 			case "ARMA" ->
-				new Arma(nome, valor, raridade, TipoArma.valueOf(c[7]), Integer.parseInt(c[5]), Integer.parseInt(c[6]));
+				new Arma(nome, valor, raridade, TipoArma.valueOf(c[5]), Integer.parseInt(c[6]),
+						c.length > 7 ? Integer.parseInt(c[7]) : 1);
 			case "ARMADURA" -> new Armadura(nome, valor, raridade, Integer.parseInt(c[5]), Integer.parseInt(c[6]));
 			case "POCAO" -> new Pocao(nome, valor, raridade, Integer.parseInt(c[5]));
 			default -> throw new IllegalArgumentException("tipo de item desconhecido: " + c[0]);

@@ -1,5 +1,6 @@
 package usuario;
 
+import excecao.ArgumentoInvalidoException;
 import persistencia.ArquivoUsuarios;
 
 public class Aventureiro extends Usuario {
@@ -8,12 +9,17 @@ public class Aventureiro extends Usuario {
 
 	public Aventureiro(int id, String login, String senha, int pontuacaMaxima, int partidasJogadas) {
 		super(id, login, senha);
+		if (pontuacaMaxima < 0 || partidasJogadas < 0) {
+			throw new ArgumentoInvalidoException("Pontuação e partidas jogadas não podem ser negativas.");
+		}
 		this.pontuacaMaxima = pontuacaMaxima;
 		this.partidasJogadas = partidasJogadas;
 	}
 
 	public Aventureiro(String login, String senha) {
-		this(0, login, senha, 0, 0);
+		super(login, senha);
+		this.pontuacaMaxima = 0;
+		this.partidasJogadas = 0;
 	}
 
 	public static Aventureiro registrarAventureiro(ArquivoUsuarios arquivoUsuarios, String login, String senha) {
@@ -23,7 +29,10 @@ public class Aventureiro extends Usuario {
 	}
 
 	public void atualizarEstatisticas(int pontuacao) {
-		partidasJogadas++;
+		if (pontuacao < 0) {
+			throw new ArgumentoInvalidoException("A pontuação não pode ser negativa.");
+		}
+		partidasJogadas = Math.incrementExact(partidasJogadas);
 		pontuacaMaxima = Math.max(pontuacaMaxima, pontuacao);
 	}
 

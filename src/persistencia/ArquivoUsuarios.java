@@ -13,18 +13,20 @@ public class ArquivoUsuarios extends Arquivo<Usuario> {
 	}
 
 	public Optional<Usuario> buscarPorLogin(String login) {
-		return listar().stream().filter(u -> u.getLogin().equalsIgnoreCase(login == null ? "" : login.trim()))
+		String chave = login == null ? "" : login.trim();
+		return listar().stream().filter(u -> u.getLogin().equalsIgnoreCase(chave))
 				.findFirst();
 	}
 
 	@Override
 	protected String chaveUnica(Usuario u) {
-		return u.getLogin();
+		return u.getLogin().trim().toLowerCase(java.util.Locale.ROOT);
 	}
 
 	@Override
 	protected String serializar(Usuario u) {
-		String base = String.join("|", u.getPerfil().name(), String.valueOf(u.getId()), u.getLogin(), u.getSenha());
+		String base = String.join("|", u.getPerfil().name(), String.valueOf(u.getId()), u.getLogin(),
+				u.getCredencialPersistida());
 		if (u instanceof Mestre)
 			return base;
 		Aventureiro a = (Aventureiro) u;
@@ -45,6 +47,6 @@ public class ArquivoUsuarios extends Arquivo<Usuario> {
 	}
 
 	public void atualizar(Usuario usuario) {
-		
+		super.atualizar(usuario);
 	}
 }

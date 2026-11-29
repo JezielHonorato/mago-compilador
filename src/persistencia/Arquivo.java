@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import modelo.Entidade;
 
@@ -34,46 +35,89 @@ public abstract class Arquivo<T extends Entidade> {
 	}
 
 	public void carregarArquivo() {
+		arquivoCarregado = false;
 		dados.clear();
-		if (!Files.exists(arquivo))
+		if (!Files.exists(arquivo)) {
+			arquivoCarregado = true;
 			return;
+		}
 		try {
-			for (String linha : Files.readAllLines(arquivo, StandardCharsets.UTF_8)) {
+			List<String> linhas = Files.readAllLines(arquivo, StandardCharsets.UTF_8);
+			for (int i = 0; i < linhas.size(); i++) {
+				String linha = linhas.get(i);
 				if (linha.isBlank())
 					continue;
-				T atributos = desserializar(linha.split("\\|", -1));
+				T atributos;
+				try {
+					atributos = desserializar(linha.split("\\|", -1));
+				} catch (IllegalArgumentException | IndexOutOfBoundsException ex) {
+					throw new IllegalStateException("Registro inválido em " + arquivo + ", linha " + (i + 1) + ".", ex);
+				}
+				if (atributos.getId() < 1) {
+					throw new IllegalStateException("ID inválido em " + arquivo + ", linha " + (i + 1) + ".");
+				}
+				if (dados.containsKey(atributos.getId())) {
+					throw new IllegalStateException("ID duplicado em " + arquivo + ", linha " + (i + 1) + ".");
+				}
+				validarUnicidade(atributos, -1);
 				dados.put(atributos.getId(), atributos);
 			}
-		} catch (IOException ex) {
-			System.getLogger(Arquivo.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-		} finally {
 			arquivoCarregado = true;
+		} catch (IOException ex) {
+			throw new IllegalStateException("Não foi possível carregar " + nomeEntidade + " de " + arquivo + ".", ex);
 		}
 	}
 
 	public T adicionar(T entidade) {
+		Objects.requireNonNull(entidade, "A entidade não pode ser nula.");
 		carregarSeNecessario();
-		validarUnicidade(entidade);
-		int proximo = dados.keySet().stream().mapToInt(Integer::intValue).max().orElse(0) + 1;
+		validarUnicidade(entidade, -1);
+		int maiorId = dados.keySet().stream().mapToInt(Integer::intValue).max().orElse(0);
+		if (maiorId == Integer.MAX_VALUE) {
+			throw new IllegalStateException("Não há mais identificadores disponíveis para " + nomeEntidade + ".");
+		}
+		int proximo = maiorId + 1;
+		int idAnterior = entidade.getId();
 		entidade.setId(proximo);
 		dados.put(proximo, entidade);
-		persistir();
+		try {
+			persistir();
+		} catch (IllegalStateException ex) {
+			dados.remove(proximo);
+			entidade.setId(idAnterior);
+			throw ex;
+		}
 		return entidade;
 	}
 
 	public void atualizar(T entidade) {
+		Objects.requireNonNull(entidade, "A entidade não pode ser nula.");
 		carregarSeNecessario();
-		buscar(entidade.getId());
-		validarUnicidade(entidade);
-		dados.put(entidade.getId(), entidade);
-		persistir();
+		if (!dados.containsKey(entidade.getId())) {
+			throw new IllegalArgumentException(nomeEntidade + " não encontrado: " + entidade.getId());
+		}
+		validarUnicidade(entidade, entidade.getId());
+		T anterior = dados.put(entidade.getId(), entidade);
+		try {
+			persistir();
+		} catch (IllegalStateException ex) {
+			dados.put(entidade.getId(), anterior);
+			throw ex;
+		}
 	}
 
 	public void remover(int id) {
 		carregarSeNecessario();
-		buscar(id);
-		dados.remove(id);
-		persistir();
+		if (!dados.containsKey(id)) {
+			throw new IllegalArgumentException(nomeEntidade + " não encontrado: " + id);
+		}
+		T removida = dados.remove(id);
+		try {
+			persistir();
+		} catch (IllegalStateException ex) {
+			dados.put(id, removida);
+			throw ex;
+		}
 	}
 
 	public T buscar(int id) {
@@ -92,8 +136,19 @@ public abstract class Arquivo<T extends Entidade> {
 			carregarArquivo();
 	}
 
-	private void validarUnicidade(T chave) {
-		System.out.println(chave + "é unica");
+	private void validarUnicidade(T entidade, int idIgnorado) {
+		String chave = chaveUnica(entidade);
+		if (chave == null) {
+			return;
+		}
+		boolean duplicada = dados.values().stream()
+				.filter(atual -> atual.getId() != idIgnorado)
+				.map(this::chaveUnica)
+				.anyMatch(chaveExistente -> chaveExistente != null
+						&& chaveExistente.trim().equalsIgnoreCase(chave.trim()));
+		if (duplicada) {
+			throw new IllegalArgumentException("Já existe " + nomeEntidade + " com a chave '" + chave + "'.");
+		}
 	}
 
 	private void persistir() {
@@ -111,7 +166,7 @@ public abstract class Arquivo<T extends Entidade> {
 				Files.move(tmp, arquivo, StandardCopyOption.REPLACE_EXISTING);
 			}
 		} catch (IOException ex) {
-			System.getLogger(Arquivo.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+			throw new IllegalStateException("Não foi possível salvar " + nomeEntidade + " em " + arquivo + ".", ex);
 		}
 	}
 }

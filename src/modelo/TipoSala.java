@@ -8,7 +8,8 @@ public enum TipoSala {
 	LOJA("Mercador errante"),
 	DESCANSO("Fogueira de descanso"),
 	TESOURO("Câmara do tesouro"),
-	MISTERIOSA("Sala misteriosa");
+	MISTERIOSA("Sala misteriosa"),
+	VAZIA("Sala vazia");
 
 	private final String descricao;
 	private static final Random RANDOM = new Random();

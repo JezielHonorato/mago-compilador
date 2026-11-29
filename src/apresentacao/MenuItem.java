@@ -9,6 +9,8 @@ import item.TipoArma;
 import java.nio.file.Path;
 import persistencia.ArquivoItem;
 import usuario.Usuario;
+import usuario.Perfil;
+import excecao.GuildaException;
 
 public class MenuItem {
 	private final Console console;
@@ -26,6 +28,10 @@ public class MenuItem {
 	}
 
 	public void exibir() {
+		if (usuarioLogado == null || usuarioLogado.getPerfil() != Perfil.MESTRE) {
+			console.println("Acesso negado: esta operação exige o perfil Mestre.");
+			return;
+		}
 		int opcao;
 		do {
 			console.printTitulo(usuarioLogado.getLogin());
@@ -76,17 +82,21 @@ public class MenuItem {
 		int valor = console.lerInteiro("Valor em Ouro:");
 		Raridade raridade = lerRaridade();
 
-		Item item = switch (tipo) {
-			case 1 -> new Arma(nome, valor, raridade, lerTipoArma(),
-					console.lerInteiro("Dano:"), console.lerInteiro("Nível Requerido:"));
-			case 2 -> new Armadura(nome, valor, raridade,
-					console.lerInteiro("Defesa:"), console.lerInteiro("Nível Requerido:"));
-			default -> new Pocao(nome, valor, raridade, console.lerInteiro("Pontos de Cura:"));
-		};
+		try {
+			Item item = switch (tipo) {
+				case 1 -> new Arma(nome, valor, raridade, lerTipoArma(),
+						console.lerInteiro("Dano:"), console.lerInteiro("Nível Requerido:"));
+				case 2 -> new Armadura(nome, valor, raridade,
+						console.lerInteiro("Defesa:"), console.lerInteiro("Nível Requerido:"));
+				default -> new Pocao(nome, valor, raridade, console.lerInteiro("Pontos de Cura:"));
+			};
 
-		carregar().adicionar(item);
-		console.println("Item " + item.getNome() + " adicionado com sucesso! (ID: " + item.getId() + ")");
-		console.println("Obs.: valor e poder são ajustados aos limites da raridade.");
+			carregar().adicionar(item);
+			console.println("Item " + item.getNome() + " adicionado com sucesso! (ID: " + item.getId() + ")");
+			console.println("Obs.: valor e poder são ajustados aos limites da raridade.");
+		} catch (GuildaException | IllegalArgumentException e) {
+			console.println("Não foi possível adicionar o item: " + e.getMessage());
+		}
 	}
 
 	private void remover() {
