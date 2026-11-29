@@ -1,6 +1,7 @@
 package personagem;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -24,7 +25,7 @@ public enum TipoPersonagem {
 	}
 
 	public Set<TipoArma> getTipos() {
-		return tipos;
+		return Collections.unmodifiableSet(tipos);
 	}
 
 	public boolean aceitarArma(TipoArma tipo) {

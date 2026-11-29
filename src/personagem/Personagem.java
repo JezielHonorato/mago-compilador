@@ -6,6 +6,7 @@ import excecao.ItemNaoEncontradoException;
 import item.Arma;
 import item.Armadura;
 import item.Item;
+import item.TipoArma;
 import modelo.Criatura;
 import modelo.Inventario;
 
@@ -49,8 +50,12 @@ public abstract class Personagem extends Criatura {
 	}
 
 	public abstract void aoIniciarTurno();
+	public abstract boolean aceitaArma(TipoArma tipoArma);
 
 	public int atacar(Criatura alvo) {
+		if (alvo == null || !alvo.estaVivo()) {
+			throw new ArgumentoInvalidoException("O alvo deve ser uma criatura viva.");
+		}
 		return alvo.receberAtaque(this.calcularAtaque());
 	}
 
@@ -85,7 +90,7 @@ public abstract class Personagem extends Criatura {
 	}
 
 	public boolean equipar(Arma arma) {
-		if (arma == null || this.nivel < arma.getNivelRequerido()) {
+		if (arma == null || !aceitaArma(arma.getTipoArma()) || this.nivel < arma.getNivelRequerido()) {
 			return false;
 		}
 		this.armaEquipada = arma;
@@ -101,6 +106,9 @@ public abstract class Personagem extends Criatura {
 	}
 
 	public boolean consumirEnergia(int custo) {
+		if (custo < 0) {
+			throw new ArgumentoInvalidoException("O custo de energia não pode ser negativo.");
+		}
 		if (custo > this.energia) {
 			return false;
 		}
@@ -109,34 +117,45 @@ public abstract class Personagem extends Criatura {
 	}
 
 	public void recuperarEnergia(int quantidade) {
-		int novaEnergia = this.energia + quantidade;
-		if (novaEnergia > this.energiaMaxima) {
-			this.energia = this.energiaMaxima;
-		} else {
-			this.energia = novaEnergia;
+		if (quantidade < 0) {
+			throw new ArgumentoInvalidoException("A recuperação de energia não pode ser negativa.");
 		}
+		this.energia += Math.min(quantidade, this.energiaMaxima - this.energia);
 	}
 
 	public void ganharExperiencia(int xp) {
-		this.experiencia += xp;
-		while (this.experiencia >= this.nivel * 100) {
-			this.experiencia -= this.nivel * 100;
-			this.nivel++;
+		if (xp < 0) {
+			throw new ArgumentoInvalidoException("A experiência não pode ser negativa.");
+		}
+		long experienciaTotal = (long) this.experiencia + xp;
+		while (experienciaTotal >= (long) this.nivel * 100) {
+			experienciaTotal -= (long) this.nivel * 100;
+			this.nivel = Math.incrementExact(this.nivel);
 			this.aumentarAtributos(10, 2, 1);
 			aoSubirNivel();
 			this.setVida(this.getVidaMaxima());
-			this.energiaMaxima += 1;
+			this.energiaMaxima = Math.incrementExact(this.energiaMaxima);
 			this.energia = this.energiaMaxima;
 		}
+		this.experiencia = Math.toIntExact(experienciaTotal);
 	}
 
 	public void aoSubirNivel() {}
 
 	public void adicionarOuro(int quantidade) {
+		if (quantidade < 0) {
+			throw new ArgumentoInvalidoException("A quantidade de ouro não pode ser negativa.");
+		}
+		if (quantidade > Integer.MAX_VALUE - this.ouro) {
+			throw new ArgumentoInvalidoException("A quantidade de ouro excede o limite suportado.");
+		}
 		this.ouro += quantidade;
 	}
 
 	public boolean gastarOuro(int quantidade) {
+		if (quantidade < 0) {
+			throw new ArgumentoInvalidoException("A quantidade de ouro não pode ser negativa.");
+		}
 		if (quantidade > this.ouro) {
 			return false;
 		}
@@ -152,6 +171,10 @@ public abstract class Personagem extends Criatura {
 		return experiencia;
 	}
 
+	public int getExperienciaNecessariaProximoNivel() {
+		return Math.multiplyExact(nivel, 100);
+	}
+
 	public int getOuro() {
 		return ouro;
 	}
@@ -164,9 +187,20 @@ public abstract class Personagem extends Criatura {
 		return energiaMaxima;
 	}
 
-	public void setEnergia(int energia) {this.energia = energia;}
+	public void setEnergia(int energia) {
+		if (energia < 0 || energia > energiaMaxima) {
+			throw new ArgumentoInvalidoException("Energia fora dos limites permitidos.");
+		}
+		this.energia = energia;
+	}
 
-	public void setEnergiaMaxima(int energiaMaxima){this.energiaMaxima = energiaMaxima;}
+	public void setEnergiaMaxima(int energiaMaxima) {
+		if (energiaMaxima < 1) {
+			throw new ArgumentoInvalidoException("A energia máxima deve ser maior que zero.");
+		}
+		this.energiaMaxima = energiaMaxima;
+		this.energia = Math.min(this.energia, energiaMaxima);
+	}
 
 	public Inventario getInventario() {
 		return inventario;

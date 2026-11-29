@@ -3,14 +3,20 @@ package apresentacao;
 import persistencia.ArquivoUsuarios;
 import usuario.Aventureiro;
 import usuario.Usuario;
+import excecao.GuildaException;
 
 /** Menu principal: login, cadastro e menus por tipo de usuário. */
 public class Menu {
-	private final Console console = new Console();
+	private final Console console;
 	private final ArquivoUsuarios arquivoUsuarios;
 	private Usuario usuarioLogado = null;
 
 	public Menu(ArquivoUsuarios arquivoUsuarios) {
+		this(new Console(), arquivoUsuarios);
+	}
+
+	public Menu(Console console, ArquivoUsuarios arquivoUsuarios) {
+		this.console = console;
 		this.arquivoUsuarios = arquivoUsuarios;
 	}
 
@@ -37,7 +43,7 @@ public class Menu {
 		console.println("!===! Digite suas credenciais !===!");
 
 		String login = console.lerLinha("Login:");
-		String senha = console.lerLinha("Senha:");
+		String senha = console.lerSenha("Senha:");
 
 		Usuario usuarioAtual = arquivoUsuarios.buscarPorLogin(login).orElse(null);
 
@@ -46,7 +52,7 @@ public class Menu {
 			return;
 		}
 
-		if (!usuarioAtual.logar(usuarioAtual.getLogin(), senha)) {
+		if (!usuarioAtual.logar(login, senha)) {
 			console.println("Senha incorreta.");
 			return;
 		}
@@ -66,13 +72,13 @@ public class Menu {
 		console.println("!===! Digite as credenciais do novo Aventureiro !===!");
 
 		String login = console.lerLinha("Login:");
-		String senha = console.lerLinha("Senha:");
+		String senha = console.lerSenha("Senha:");
 
 		try {
 			Aventureiro aventureiro = Aventureiro.registrarAventureiro(arquivoUsuarios, login, senha);
 			console.println(
 					"Usuário " + aventureiro.getLogin() + " criado com sucesso! (ID: " + aventureiro.getId() + ")");
-		} catch (IllegalArgumentException e) {
+		} catch (GuildaException | IllegalArgumentException e) {
 			console.println("Não foi possível cadastrar: " + e.getMessage());
 		}
 	}

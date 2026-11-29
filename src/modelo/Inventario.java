@@ -9,15 +9,19 @@ import excecao.ItemNaoEncontradoException;
 import item.Item;
 
 public class Inventario {
-    public int capacidade = 8;
+    private static final int CAPACIDADE = 8;
     private final List<Item> itens = new ArrayList<>();
+
+    public int getCapacidade() {
+        return CAPACIDADE;
+    }
 
     public String adicionarItem(Item item) {
         if(item == null) {
             throw new ArgumentoInvalidoException("Item Inválido.");
         }
 
-        if (itens.size() >= capacidade) {
+        if (itens.size() >= CAPACIDADE) {
             return "Inventário cheio! Não foi possível adicionar " + item.getNome() + ".";
         }
 

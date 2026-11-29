@@ -4,6 +4,7 @@ import excecao.ArgumentoInvalidoException;
 import excecao.EstadoIlegalException;
 import modelo.Criatura;
 import modelo.Inventario;
+import item.TipoArma;
 
 public class Mago extends Personagem {
 	private int manaMaxima;
@@ -11,14 +12,22 @@ public class Mago extends Personagem {
 
 	public Mago(String nome, int vidaMaxima, int vida, int ataque, int defesa, int manaMaxima, int mana, Inventario inventario) {
 		super(nome, vidaMaxima, vida, ataque, defesa, inventario);
-		this.manaMaxima = Math.max(0, manaMaxima);
-		this.mana = Math.clamp(mana,0, this.manaMaxima);
+		if (manaMaxima < 1 || mana < 0 || mana > manaMaxima) {
+			throw new ArgumentoInvalidoException("Mana deve estar entre zero e o limite máximo positivo.");
+		}
+		this.manaMaxima = manaMaxima;
+		this.mana = mana;
 	}
 
 	public Mago(String nome) {
 		super(nome, 40, 40, 3, 0);
 		this.manaMaxima = 30;
 		this.mana = 30;
+	}
+
+	@Override
+	public boolean aceitaArma(TipoArma tipoArma) {
+		return TipoPersonagem.MAGO.aceitarArma(tipoArma);
 	}
 
 	@Override

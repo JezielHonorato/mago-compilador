@@ -3,6 +3,7 @@ import excecao.ArgumentoInvalidoException;
 import excecao.EstadoIlegalException;
 import modelo.Inventario;
 import modelo.Criatura;
+import item.TipoArma;
 
 public class Guerreiro extends Personagem {
 	private static final int furiaMaxima = 5;
@@ -10,7 +11,10 @@ public class Guerreiro extends Personagem {
 
 	public Guerreiro(String nome, int vidaMaxima, int vida, int ataque, int defesa, int furia, Inventario inventario) {
 		super(nome, vidaMaxima, vida, ataque, defesa, inventario);
-        this.furia = Math.clamp(furia, 0, furiaMaxima);
+		if (furia < 0 || furia > furiaMaxima) {
+			throw new ArgumentoInvalidoException("A fúria deve estar entre zero e o limite máximo.");
+		}
+		this.furia = furia;
 	}
 
 	public Guerreiro(String nome) {
@@ -19,6 +23,11 @@ public class Guerreiro extends Personagem {
 	}
 
 	public int getFuria() {return furia;}
+
+	@Override
+	public boolean aceitaArma(TipoArma tipoArma) {
+		return TipoPersonagem.GUERREIRO.aceitarArma(tipoArma);
+	}
 
 	@Override
 	public int calcularAtaque() {

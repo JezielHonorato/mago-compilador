@@ -5,6 +5,8 @@ import persistencia.ArquivoUsuarios;
 import usuario.Aventureiro;
 import usuario.Mestre;
 import usuario.Usuario;
+import usuario.Perfil;
+import excecao.GuildaException;
 
 public class MenuUsuario {
 	private final Console console;
@@ -18,6 +20,10 @@ public class MenuUsuario {
 	}
 
 	public void exibir() {
+		if (usuarioLogado == null || usuarioLogado.getPerfil() != Perfil.MESTRE) {
+			console.println("Acesso negado: esta operação exige o perfil Mestre.");
+			return;
+		}
 		int opcao;
 		do {
 			console.printTitulo(usuarioLogado.getLogin());
@@ -52,7 +58,7 @@ public class MenuUsuario {
 		console.printTitulo(this.usuarioLogado.getLogin());
 		console.println("!===! Adicionar Usuário !===!");
 		String login = console.lerLinha("Login:");
-		String senha = console.lerLinha("Senha:");
+		String senha = console.lerSenha("Senha:");
 
 		try {
 			Mestre mestre = new Mestre(login, senha);
@@ -60,7 +66,7 @@ public class MenuUsuario {
 
 			console.println(
 					"Mestre " + mestre.getLogin() + " criado com sucesso! (ID: " + mestre.getId() + ")");
-		} catch (IllegalArgumentException e) {
+		} catch (GuildaException | IllegalArgumentException e) {
 			console.println("Não foi possível cadastrar: " + e.getMessage());
 		}
 	}

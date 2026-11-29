@@ -1,6 +1,7 @@
 package item;
 
 import excecao.EquipamentoInvalidoException;
+import excecao.ArgumentoInvalidoException;
 import personagem.Personagem;
 
 public class Armadura extends Item {
@@ -9,6 +10,9 @@ public class Armadura extends Item {
 
 	public Armadura(String nome, int valor, Raridade raridade, int defesa, int nivelRequerido) {
 		super(nome, valor, raridade);
+		if (defesa < 0 || nivelRequerido < 1) {
+			throw new ArgumentoInvalidoException("Defesa e nível requerido da armadura devem ser válidos.");
+		}
 		if (defesa > getRaridade().getPoderMaximo()) {
 			this.defesa = getRaridade().getPoderMaximo();
 		} else {
@@ -31,6 +35,9 @@ public class Armadura extends Item {
 
 	@Override
 	public String usar(Personagem personagem) {
+		if (personagem == null) {
+			throw new ArgumentoInvalidoException("O personagem não pode ser nulo.");
+		}
 		if (!personagem.equipar(this)) {
 			throw new EquipamentoInvalidoException("Nível insuficiente para vestir " + getNome()
 					+ " (requer nível " + nivelRequerido + ").");

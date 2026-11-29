@@ -1,5 +1,7 @@
 package modelo;
 
+import excecao.ArgumentoInvalidoException;
+import excecao.EstadoIlegalException;
 
 public abstract class Criatura extends Entidade {
 	private final String nome;
@@ -9,11 +11,17 @@ public abstract class Criatura extends Entidade {
 	private int defesa;
 
 	public Criatura(String nome, int vidaMaxima, int vida, int ataque, int defesa) {
-		this.nome = nome;
-		this.vidaMaxima = Math.max(10, vidaMaxima);
-		this.vida = Math.clamp(vida, 0, vidaMaxima);
-		this.ataque = Math.max(1, ataque);
-		this.defesa = Math.max(1, defesa);
+		if (nome == null || nome.isBlank() || nome.contains("|")) {
+			throw new ArgumentoInvalidoException("O nome da criatura é obrigatório e não pode conter '|'.");
+		}
+		if (vidaMaxima < 10 || vida < 0 || vida > vidaMaxima || ataque < 1 || defesa < 0) {
+			throw new ArgumentoInvalidoException("Atributos inválidos para a criatura.");
+		}
+		this.nome = nome.trim();
+		this.vidaMaxima = vidaMaxima;
+		this.vida = vida;
+		this.ataque = ataque;
+		this.defesa = defesa;
 	}
 
 	public boolean estaVivo() {
@@ -41,18 +49,31 @@ public abstract class Criatura extends Entidade {
 	}
 
 	public void setVidaMaxima(int vidaMaxima) {
+		if (vidaMaxima < 10) {
+			throw new ArgumentoInvalidoException("A vida máxima deve ser de pelo menos 10.");
+		}
 		this.vidaMaxima = vidaMaxima;
+		this.vida = Math.min(this.vida, vidaMaxima);
 	}
 
 	public void setDefesa(int defesa) {
+		if (defesa < 0) {
+			throw new ArgumentoInvalidoException("A defesa não pode ser negativa.");
+		}
 		this.defesa = defesa;
 	}
 
 	public void setAtaque(int ataque) {
+		if (ataque < 1) {
+			throw new ArgumentoInvalidoException("O ataque deve ser maior que zero.");
+		}
 		this.ataque = ataque;
 	}
 
 	public void setVida(int vida) {
+		if (vida < 0 || vida > vidaMaxima) {
+			throw new ArgumentoInvalidoException("A vida deve estar entre zero e a vida máxima.");
+		}
 		this.vida = vida;
 	}
 
@@ -61,6 +82,12 @@ public abstract class Criatura extends Entidade {
 	public abstract int calcularDefesa();
 
 	public final int receberAtaque(int poder, double penetracao) {
+		if (!estaVivo()) {
+			throw new EstadoIlegalException("Uma criatura derrotada não pode receber novos ataques.");
+		}
+		if (poder < 0 || !Double.isFinite(penetracao) || penetracao < 0 || penetracao > 1) {
+			throw new ArgumentoInvalidoException("Poder ou penetração de ataque inválidos.");
+		}
 		int def = (int) Math.round(calcularDefesa() * (1.0 - penetracao));
 		int dano = Math.max(1, poder - def);
 		dano = absorverDano(dano);
@@ -74,13 +101,22 @@ public abstract class Criatura extends Entidade {
 	}
 
 	public int curar(int quantidade) {
+		if (quantidade < 0) {
+			throw new ArgumentoInvalidoException("A cura não pode ser negativa.");
+		}
 		int antes = vida;
-		vida = Math.min(vidaMaxima, vida + quantidade);
+		vida += Math.min(quantidade, vidaMaxima - vida);
 		return vida - antes;
 	}
 
 	public int sofrerDanoAmbiental(int quantidade) {
-		int perda = Math.clamp(quantidade, 0, vida - 1);
+		if (quantidade < 0) {
+			throw new ArgumentoInvalidoException("O dano ambiental não pode ser negativo.");
+		}
+		if (vida == 0) {
+			return 0;
+		}
+		int perda = Math.min(quantidade, vida - 1);
 		vida -= perda;
 
 		return perda;
@@ -94,8 +130,14 @@ public abstract class Criatura extends Entidade {
 	}
 
 	protected void aumentarAtributos(int vida, int atk, int def) {
-		vidaMaxima += vida;
-		ataque += atk;
-		defesa += def;
+		if (vida < 0 || atk < 0 || def < 0) {
+			throw new ArgumentoInvalidoException("Atributos ganhos não podem ser negativos.");
+		}
+		int novaVidaMaxima = Math.addExact(vidaMaxima, vida);
+		int novoAtaque = Math.addExact(ataque, atk);
+		int novaDefesa = Math.addExact(defesa, def);
+		vidaMaxima = novaVidaMaxima;
+		ataque = novoAtaque;
+		defesa = novaDefesa;
 	}
 }

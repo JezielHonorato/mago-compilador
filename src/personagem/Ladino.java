@@ -3,6 +3,7 @@ import excecao.ArgumentoInvalidoException;
 import excecao.EstadoIlegalException;
 import modelo.Criatura;
 import modelo.Inventario;
+import item.TipoArma;
 
 import java.util.Random;
 
@@ -22,6 +23,11 @@ public class Ladino extends Personagem {
 	}
 
 	@Override
+	public boolean aceitaArma(TipoArma tipoArma) {
+		return TipoPersonagem.LADINO.aceitarArma(tipoArma);
+	}
+
+	@Override
 	public int calcularAtaque(){
 		if(getEnergia() < 3){
 			throw new EstadoIlegalException("Energia insuficiente para atacar o alvo.");
@@ -38,7 +44,7 @@ public class Ladino extends Personagem {
 
 	@Override
 	public void aoSubirNivel(){
-		setEnergiaMaxima(getEnergia() + 2);
+		setEnergiaMaxima(getEnergiaMaxima() + 2);
 	}
 
 	@Override
