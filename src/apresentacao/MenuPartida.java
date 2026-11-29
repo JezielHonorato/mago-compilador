@@ -1,9 +1,11 @@
 package apresentacao;
 
+import java.util.List;
+import modelo.Partida;
+import modelo.Sala;
 import personagem.Personagem;
 import personagem.TipoPersonagem;
 import usuario.Usuario;
-import modelo.Partida;
 
 public class MenuPartida {
 	private final Console console;
@@ -48,14 +50,14 @@ public class MenuPartida {
 
 	private void exibirMenuPartida(Partida partida) {
 		console.println("=== Menu da Partida ===");
-		console.println("1) Explorar Sala");
+		console.println("1) Explorar Nova Sala");
 		console.println("2) Inventário");
 		console.println("3) Ver Status do Personagem");
 		console.println("0) Sair da Partida");
 
 		int opcao = console.lerRangeInteiro("Escolha uma opção:", 0, 3);
-		switch(opcao){
-			case 1 -> console.println("Explorando a sala...");
+		switch (opcao) {
+			case 1 -> exibirSalasDisponiveis(partida);
 			case 2 -> exibirMenuInventario();
 			case 3 -> exibirStatusPersonagem();
 			case 0 -> console.println("Saindo da partida...");
@@ -72,36 +74,55 @@ public class MenuPartida {
 		console.println("Defesa: " + personagem.getDefesa());
 	}
 
-	private void exibirMenuInventario(){
+	private void exibirMenuInventario() {
 		console.println("=== Inventário ===");
 		console.println("1) Listar Itens");
 		console.println("2) Usar Item");
 		console.println("0) Voltar");
 
 		int opcao = console.lerRangeInteiro("Escolha uma opção:", 0, 2);
-		switch(opcao){
+		switch (opcao) {
 			case 1 -> exibirInventario();
 			case 2 -> usarItem();
 			case 0 -> this.exibirMenuPartida(null);
 		}
 	}
 
-	private void usarItem(){
+	private void usarItem() {
 		console.println("=== Usar Item ===");
-		int escolha = console.lerRangeInteiro("Escolha o número do item que deseja usar (0 para voltar):", 0, personagem.getInventario().getItens().size());
+		int escolha = console.lerRangeInteiro("Escolha o número do item que deseja usar (0 para voltar):", 0,
+				personagem.getInventario().getItens().size());
 
-		if(escolha == 0){
+		if (escolha == 0) {
 			return;
 		}
-		
+
 		personagem.usarItem(personagem.getInventario().getItens().get(escolha - 1));
 	}
 
-	private void exibirInventario(){
+	private void exibirInventario() {
 		console.println("=== Itens no Inventário ===");
 
-		for(int i = 0; i < personagem.getInventario().getItens().size(); i++){
+		for (int i = 0; i < personagem.getInventario().getItens().size(); i++) {
 			console.println((i + 1) + ") " + personagem.getInventario().getItens().get(i).descricao());
 		}
+	}
+
+	private void exibirSalasDisponiveis(Partida partida) {
+		List<Sala> salas = partida.getSalasDisponiveis();
+		for (int i = 0; i < 3; i++) {
+			console.println((i + 1) + ") " + salas.get(i).getTipo().getDescricao());
+		}
+		console.println("0) Voltar");
+
+		int opcao = console.lerRangeInteiro("Escolha uma opção:", 0, 3);
+		switch (opcao) {
+			case 1, 2, 3 -> entrarSala(opcao);
+			case 0 -> this.exibirMenuPartida(partida);
+		}
+	}
+
+	private void entrarSala(int indiceSala) {
+		
 	}
 }
