@@ -185,35 +185,74 @@ Além do CRUD de cadastros, estão implementadas:
 
 ## Situações que podem impactar a aplicação
 
-1. **Situação:** duas instâncias gravam o mesmo arquivo via `Arquivo<T>`.
-   **Problema:** a substituição atômica evita arquivos parcialmente escritos,
-   mas não serializa gravações concorrentes.
-   **Impacto:** uma alteração pode sobrescrever outra e perder dados.
-   **Mitigação:** manter uma única instância ativa ou migrar a persistência para
-   banco de dados com transações e controle de concorrência.
-2. **Situação:** o processo termina durante uma campanha gerenciada por
-   `Partida`.
-   **Problema:** personagem, salas e recursos existem somente em memória.
-   **Impacto:** o jogador perde o progresso daquela campanha.
-   **Mitigação:** implementar salvamento versionado da campanha e validar as
-   transições de estado ao restaurá-la.
-3. **Situação:** `Loja` recebe um catálogo pequeno ou sem itens compatíveis e
-   dentro do limite de preço.
-   **Problema:** não há três ofertas elegíveis para sortear.
-   **Impacto:** a loja apresenta menos de três itens ou pode ficar vazia.
-   **Mitigação:** validar a quantidade mínima de itens por classe e raridade ao
-   publicar um catálogo, mantendo uma alternativa de reposição.
-4. **Situação:** `MenuPartida` usa os atributos dos registros de `Monstro` como
-   base para escalar encontros e chefes.
-   **Problema:** um cadastro extremo pode produzir combates desbalanceados.
-   **Impacto:** encontros podem ficar triviais ou impossíveis conforme o andar.
-   **Mitigação:** definir limites de atributos e testar a curva de dificuldade
-   antes de publicar alterações no catálogo.
-5. **Situação:** o arquivo de usuários gerenciado por `ArquivoUsuarios` é
-   copiado ou exposto.
-   **Problema:** hashes PBKDF2 dificultam, mas não impedem, ataques offline.
-   **Impacto:** uma senha fraca pode ser descoberta e usada para acessar a
-   conta.
-   **Mitigação:** restringir permissões do arquivo, exigir senhas fortes e
-   preferir um serviço de identidade quando o sistema for disponibilizado em
-   ambiente compartilhado.
+1. **Situação:** dois usuários iniciam o programa ao mesmo tempo e um compra o
+   único item restante compatível enquanto o outro finaliza a mesma seleção de
+   oferta na tela da loja.
+   **Problema:** `Loja.comprar()` verifica ouro suficiente e espaço no
+   `Inventario` na instância carregada, mas duas instâncias podem validar uma
+   oferta antes que `ArquivoItem` registre ou atualize o catálogo.
+   **Impacto:** o mesmo catálogo pode ser interpretado de forma diferente,
+   permitindo compras duplicadas ou uma oferta indisponível depois que o
+   personagem já confirmou a escolha.
+   **Mitigação:** adicionar versão ao registro de item e uma operação de
+   reserva/compra atômica. A segunda confirmação deve ser recusada com uma
+   exceção personalizada, como `ItemIndisponivelException`.
+   **Classes:** `Loja`, `MenuLoja`, `Personagem`, `Inventario`, `Item`,
+   `ArquivoItem`.
+
+2. **Situação:** um aventureiro vence o chefe e, imediatamente após a
+   mensagem de vitória, pressiona duas vezes a opção de avançar ou um cliente
+   tenta repetir a finalização da partida.
+   **Problema:** `MenuPartida` cria `RegistroPartida` e `Partida.avancarAndar()`
+   muda o estado; sem identificação única da transição, uma repetição pode
+   registrar a jornada duas vezes ou executar o avanço em uma referência antiga.
+   **Impacto:** o ranking recebe pontuação duplicada, o histórico mostra uma
+   jornada repetida e a quantidade de partidas da conta fica inconsistente.
+   **Mitigação:** atribuir um identificador único à jornada e marcar uma
+   transição de `CHEFE_DERROTADO` para `ESCOLHENDO_SALAS` apenas uma vez.
+   Gravações duplicadas devem ser ignoradas ou rejeitadas por
+   `EstadoIlegalException`, mantida em `ArquivoPartidas`.
+   **Classes:** `MenuPartida`, `Partida`, `Estado`, `RegistroPartida`,
+   `ArquivoPartidas`, `Aventureiro`.
+
+3. **Situação:** o jogador está no andar 4, com três salas concluídas e o chefe
+   aguardando combate, quando o processo é fechado abruptamente.
+   **Problema:** `Personagem`, `Inventario`, `Sala`, `ouro` e `estado` ficam
+   apenas em memória dentro de `Partida`; ao iniciar o programa novamente, esses
+   dados não são carregados.
+   **Impacto:** toda a campanha ativa é perdida e o jogador precisa começar
+   uma nova jornada, embora o evento seja temporário.
+   **Mitigação:** persistir uma cópia versionada da campanha antes e depois de
+   cada sala, respeitando as transições de `Estado`; ao iniciar, validar a
+   versão e restaurar apenas campanhas coerentes. Uma campanha corrompida deve
+   gerar `EstadoIlegalException`.
+   **Classes:** `Partida`, `Estado`, `Personagem`, `Inventario`, `Sala`,
+   `MenuPartida`.
+
+4. **Situação:** dois Mestres usam menus administrativos e um tenta atualizar
+   um monstro enquanto o outro o remove do mesmo catálogo.
+   **Problema:** `MenuMonstro` obtém o `Monstro` por `ArquivoMonstro.buscar()`,
+   mas não guarda a versão usada na edição; `atualizar()` e `remover()` podem
+   ser executados sobre estados diferentes da mesma entidade.
+   **Impacto:** o Mestre pode receber sucesso ao salvar um registro removido,
+   ou uma alteração antiga pode sobrescrever atributos e o tipo de chefe.
+   **Mitigação:** incluir uma versão/identificador de revisão em `Monstro`;
+   `ArquivoMonstro.atualizar()` deve comparar o valor esperado antes da
+   substituição e lançar `ConflitoPersistenciaException` na revisão
+   desatualizada. A operação pode ser repetida após recarregar o registro.
+   **Classes:** `MenuMonstro`, `Monstro`, `Criatura`, `ArquivoMonstro`,
+   `Arquivo<T>`.
+
+5. **Situação:** o arquivo `usuarios.txt` é alterado manualmente para conter
+   um usuário de Aventureiro com credencial vazia ou com um hash PBKDF2 incompleto.
+   **Problema:** `ArquivoUsuarios.desserializar()` cria o usuário, mas dados
+   inválidos não devem permitir que `Usuario.logar()` tente interpretar uma
+   credencial malformada em tempo de uso.
+   **Impacto:** o programa pode iniciar sem explicar o erro, impedir logins válidos
+   ou aceitar uma senha de um registro legado de forma inconsistente.
+   **Mitigação:** validar o perfil, o login, o formato da credencial e o número
+   de campos durante `ArquivoUsuarios.carregarArquivo()`. Em caso de falha,
+   interromper o carregamento com uma exceção específica, como
+   `CredencialInvalidaException`, antes de mostrar o menu principal.
+   **Classes:** `ArquivoUsuarios`, `Usuario`, `Aventureiro`, `Mestre`,
+   `Arquivo<T>`, `Menu`.
