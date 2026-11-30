@@ -7,6 +7,8 @@ itens e monstros.
 
 Alunos: Luis Fellipe Ricardo Lisbôa - 20250032270; Ícaro Alencar Tavares - 20250027921; Jeziel Honorato da Silva Soares - 20250040511; Guilherme Afonso Bezerra Damasceno - 20250026488
 
+Link: [https://github.com/JezielHonorato/mago-compilador](https://github.com/JezielHonorato/mago-compilador)
+
 ## Requisitos
 
 - JDK 21 ou superior.
