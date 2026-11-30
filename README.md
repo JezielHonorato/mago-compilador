@@ -34,8 +34,9 @@ java -cp out aplicacao.Main
   monstros. Monstros também podem ser atualizados. Cada menu administrativo
   verifica a permissão do perfil antes de exibir ou executar operações.
 - A criação de uma partida pede nome e classe: Guerreiro, Mago ou Ladino.
-- Cada personagem começa com 25 ouros. Ouro e personagem pertencem à partida
-  atual; o progresso do personagem não é salvo como campanha persistente.
+- Cada personagem começa com 25 ouros. Ao encerrar ou terminar uma partida,
+  suas informações finais são registradas em `data/partidas.txt`. O progresso
+  ativo da campanha ainda não é retomado após fechar o programa.
 
 ### Partidas
 
@@ -51,6 +52,11 @@ java -cp out aplicacao.Main
   especial, consumir um item ou fugir.
 - Vitórias concedem experiência e ouro. Tesouros concedem entre 20 e 50 ouros;
   os ganhos de combate e chefe crescem conforme o andar.
+- Ao finalizar uma jornada, o sistema salva o nome da conta e do personagem,
+  classe, nível, andar alcançado, atributos, itens, ouro, pontuação, resultado
+  e datas da partida.
+- Aventureiros podem consultar o ranking geral e o histórico das próprias
+  jornadas. Mestres podem abrir relatórios por conta e por personagem.
 
 ### Personagens, itens e loja
 
@@ -76,19 +82,23 @@ Os dados são armazenados em arquivos de texto separados por `|`:
 - `data/usuarios.txt`: contas de Aventureiros e Mestres.
 - `data/item.txt`: armas, armaduras e poções disponíveis.
 - `data/monstros.txt`: criaturas usadas nos combates e como base dos chefes.
+- `data/partidas.txt`: registros finais das jornadas para ranking, histórico e
+  relatórios.
 
-As classes de persistência `ArquivoUsuarios`, `ArquivoItem` e `ArquivoMonstro`
-usam a base genérica `Arquivo<T>`. Os arquivos são carregados no início da
-aplicação; gravações usam arquivo temporário e substituição atômica quando
-suportada. IDs e chaves únicas são validados, e falhas de leitura, formato ou
-gravação interrompem a operação com erro explícito, em vez de serem ignoradas.
+As classes de persistência `ArquivoUsuarios`, `ArquivoItem`, `ArquivoMonstro`
+e `ArquivoPartidas` usam a base genérica `Arquivo<T>`. Os arquivos são
+carregados no início da aplicação; gravações usam arquivo temporário e
+substituição atômica quando suportada. IDs e chaves únicas são validados, e
+falhas de leitura, formato ou gravação interrompem a operação com erro
+explícito, em vez de serem ignoradas.
 
 ## Estrutura do código
 
 - `src/aplicacao`: inicialização (`Main`).
 - `src/apresentacao`: console e menus de autenticação, administração e partida.
 - `src/item`: itens, equipamentos, raridades e tipos de arma.
-- `src/modelo`: criaturas, inventário, salas, partida e regras da loja.
+- `src/modelo`: criaturas, inventário, salas, partida e regras da loja;
+  inclui `RegistroPartida`, usado pelo ranking, histórico e relatórios.
 - `src/personagem`: personagem base e classes jogáveis.
 - `src/persistencia`: leitura e gravação dos arquivos em `data/`.
 - `src/usuario`: usuários, perfis, Aventureiro e Mestre.
@@ -97,10 +107,10 @@ gravação interrompem a operação com erro explícito, em vez de serem ignorad
 
 ## Funcionalidades ainda pendentes
 
-- Atualização de itens, ranking, histórico de partidas e relatórios ainda não
-  possuem implementação funcional.
-- O estado da campanha (personagem, andar, salas, inventário e ouro) não é
-  persistido; sair ou interromper o processo encerra a campanha.
+- Atualização de itens pelo menu de Mestre ainda não possui implementação
+  funcional.
+- Retomar uma campanha ativa após fechar o programa ainda não está disponível;
+  apenas o registro final da jornada é persistido.
 
 ## Regras de negócio implementadas
 
@@ -130,6 +140,12 @@ gravação interrompem a operação com erro explícito, em vez de serem ignorad
     ambiental não pode matar.
 17. A progressão de nível consome experiência, eleva atributos e restaura os
     recursos definidos pela classe.
+18. Cada partida finalizada gera um único registro com pontuação calculada por
+    andar alcançado, nível, ouro e quantidade de itens.
+19. O ranking combina pontuação máxima, jornadas registradas e melhor andar.
+20. O histórico mostra apenas as jornadas pertencentes à conta autenticada.
+21. Relatórios do Mestre agrupam jornadas por conta e por personagem.
+22. Pontuação, atributos e contadores registrados não podem ser negativos.
 
 ## Funcionalidades do sistema
 
@@ -149,16 +165,18 @@ Além do CRUD de cadastros, estão implementadas:
 12. Loja aleatória com filtros de classe, limite de preço e validação de compra.
 13. Combates contra chefes após três salas concluídas.
 14. Avanço de andar condicionado à vitória contra o chefe.
-15. Persistência de usuários, itens e monstros em arquivos carregados na
-    inicialização.
-16. Validação de estados da partida e rollback em caso de falha ao gravar um
+15. Persistência de usuários, itens, monstros e registros de partidas.
+16. Ranking de aventureiros baseado em pontuação e progresso.
+17. Histórico pessoal das jornadas do aventureiro autenticado.
+18. Relatórios do Mestre por conta e por personagem.
+19. Atualização de estatísticas da conta após finalizar uma jornada.
+20. Validação de estados da partida e rollback em caso de falha ao gravar um
     cadastro.
 
 ## Regras identificadas, mas ainda não implementadas
 
 - Salvar e retomar campanhas com validação da versão dos dados e recuperação de
   partidas interrompidas.
-- Implementar ranking, histórico, estatísticas e relatórios persistentes.
 - Permitir atualizar itens pelo menu de Mestre, com validação de compatibilidade
   com equipamentos que já estejam em uso.
 - Adicionar recuperação de senha e política de expiração/rotação de credenciais.
