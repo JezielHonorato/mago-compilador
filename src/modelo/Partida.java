@@ -121,8 +121,8 @@ public class Partida {
 		}
 		List<Sala> salas = new ArrayList<>();
 
-		List<TipoSala> candidatas = new ArrayList<>(List.of(TipoSala.COMBATE, TipoSala.COMBATE,
-				TipoSala.COMBATE, TipoSala.LOJA, TipoSala.VAZIA, TipoSala.TESOURO, TipoSala.MISTERIOSA));
+		List<TipoSala> candidatas = new ArrayList<>(List.of(TipoSala.COMBATE, TipoSala.COMBATE, TipoSala.COMBATE,
+				TipoSala.VAZIA, TipoSala.LOJA, TipoSala.DESCANSO, TipoSala.TESOURO, TipoSala.MISTERIOSA));
 		Collections.shuffle(candidatas);
 
 		for (TipoSala tipo : candidatas) {

@@ -22,7 +22,7 @@ public enum TipoSala {
 		return descricao;
 	}
 
-	public TipoSala revelarsALA() {
+	public TipoSala revelarSala() {
 		if (this != MISTERIOSA) {
 			return this;
 		}

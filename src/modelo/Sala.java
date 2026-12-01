@@ -19,7 +19,7 @@ public class Sala {
 
 	public TipoSala revelarTipo() {
 		if (tipo == TipoSala.MISTERIOSA && tipoRevelado == null) {
-			tipoRevelado = tipo.revelarsALA();
+			tipoRevelado = tipo.revelarSala();
 		}
 		return getTipo();
 	}
